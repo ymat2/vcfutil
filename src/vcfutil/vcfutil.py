@@ -24,7 +24,7 @@ def command_dataset(args):
     main(args)
 
 
-def command_version() -> None:
+def command_version(args) -> None:
     print(f"vcfutil v{__version__}")
 
 
