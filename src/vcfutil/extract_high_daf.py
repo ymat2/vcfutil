@@ -1,5 +1,6 @@
 import gzip
 import sys
+from contextlib import nullcontext
 from . import vcf
 
 
@@ -13,12 +14,17 @@ def main(args):
         hdr = ["CHROM", "POS", "DAF", "POP1_ALT", "POP1_REF", "POP2_ALT", "POP2_REF"]
     elif args.site2 is not None:
         hdr = ["CHROM", "POS", "DAF"]
-    print("\t".join(hdr))
 
     handler = gzip.open if args.vcf.lower().endswith(".gz") else open
-    with handler(args.vcf, "rt") as f:
+    if args.out is not None:
+        outfile = args.out + ".site.daf"
+    with (
+        handler(args.vcf, "rt") as fin,
+        open(outfile, "w") if args.out else nullcontext(sys.stdout) as fout
+    ):
+        fout.write("\t".join(hdr)+"\n")
         tmp_chrom = ""
-        for line in f:
+        for line in fin:
             if line.startswith("#"):
                 continue
             else:
@@ -35,9 +41,9 @@ def main(args):
                         pop2_daf = pop2_alt_ac / (pop2_alt_ac + pop2_ref_ac)
                         delta_allele_freqency = abs(pop1_daf - pop2_daf)
                         if args.site is not None and delta_allele_freqency >= args.site:
-                            print("\t".join([chrom, pos, f"{delta_allele_freqency:.3f}", str(pop1_alt_ac), str(pop1_ref_ac), str(pop2_alt_ac), str(pop2_ref_ac)]))
+                            fout.write("\t".join([chrom, pos, f"{delta_allele_freqency:.3f}", str(pop1_alt_ac), str(pop1_ref_ac), str(pop2_alt_ac), str(pop2_ref_ac)])+"\n")
                         if args.site2 is not None and delta_allele_freqency >= args.site2:
-                            print("\t".join([chrom, pos, f"{delta_allele_freqency:.3f}"]))
+                            fout.write("\t".join([chrom, pos, f"{delta_allele_freqency:.3f}"])+"\n")
                         else:
                             continue
 

@@ -49,7 +49,7 @@ def main():
     help_txt = "Calculate delta allele frequency (DAF) between populations."
     parser_daf = subparsers.add_parser("daf", help=help_txt)
     parser_daf.add_argument("--vcf", help="VCF file to calculate daf. Can be gziped.")
-    parser_daf.add_argument("--out", help="Prefix of output file.")
+    parser_daf.add_argument("--out", help="Prefix of output file. If not specified, all results will be output in stdout.")
     parser_daf.add_argument("--window_size", type=int, help="Window size in bp.")
     parser_daf.add_argument("--window_step", type=int, help="Window step in bp.")
     parser_daf.add_argument("--site", type=float, default=None, help="Print site level DAF. Pass minimum DAF to be printed.")

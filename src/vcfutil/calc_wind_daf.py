@@ -1,5 +1,6 @@
 import gzip
 import sys
+from contextlib import nullcontext
 from math import ceil
 from . import vcf
 
@@ -46,17 +47,18 @@ def main(args):
                             chrom2windows[tmp_chrom][idx][0] += 1
                             chrom2windows[tmp_chrom][idx][1] += abs(pop1_daf - pop2_daf)
 
-    outfile = args.out + ".windowed.daf"
-    with open(outfile, "w") as f:
+    if args.out is not None:
+        outfile = args.out + ".windowed.daf"
+    with open(outfile, "w") if args.out else nullcontext(sys.stdout) as fout:
         hdr = ["CHROM", "BIN_START", "BIN_END", "N_VARIANTS", "MEAN_DAF"]
-        f.write("\t".join(hdr)+"\n")
+        fout.write("\t".join(hdr)+"\n")
         for chr in chrom2windows:
             for idx,win in chrom2windows[chr].items():
                 bin_start = args.window_step * int(idx) + 1
                 bin_end = bin_start + args.window_size - 1
                 n_variants = win[0]
                 mean_daf = f"{win[1]/win[0]:.3f}"
-                f.write("\t".join([chr, str(bin_start), str(bin_end), str(n_variants), str(mean_daf)])+"\n")
+                fout.write("\t".join([chr, str(bin_start), str(bin_end), str(n_variants), str(mean_daf)])+"\n")
 
 
 if __name__ == "__main__":
